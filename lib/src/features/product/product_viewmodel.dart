@@ -10,6 +10,9 @@ class ProductViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   String _currentCategory = 'Todos';
+  String _sortField = 'name';
+  bool _sortAscending = true;
+  bool _hasCustomSort = false;
 
   ProductViewModel(this._repository);
 
@@ -68,16 +71,18 @@ class ProductViewModel extends ChangeNotifier {
   }
 
   void sortByName({bool ascending = true}) {
-    _filteredProducts.sort((a, b) {
-      return ascending ? a.name.compareTo(b.name) : b.name.compareTo(a.name);
-    });
+    _sortField = 'name';
+    _sortAscending = ascending;
+    _hasCustomSort = true;
+    _applyFilters();
     notifyListeners();
   }
 
   void sortByPrice({bool ascending = true}) {
-    _filteredProducts.sort((a, b) {
-      return ascending ? a.price.compareTo(b.price) : b.price.compareTo(a.price);
-    });
+    _sortField = 'price';
+    _sortAscending = ascending;
+    _hasCustomSort = true;
+    _applyFilters();
     notifyListeners();
   }
 
@@ -88,6 +93,15 @@ class ProductViewModel extends ChangeNotifier {
       _filteredProducts = _allProducts.where((p) => p.isFavorite).toList();
     } else {
       _filteredProducts = _allProducts.where((p) => p.category == _currentCategory).toList();
+    }
+
+    if (_hasCustomSort) {
+      _filteredProducts.sort((a, b) {
+        final result = _sortField == 'price'
+            ? a.price.compareTo(b.price)
+            : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        return _sortAscending ? result : -result;
+      });
     }
   }
 }

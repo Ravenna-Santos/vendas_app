@@ -60,10 +60,13 @@ class ProductCard extends StatelessWidget {
                               errorBuilder: (context, error, stackTrace) => const ColoredBox(
                                 color: Color(0xFFEDEDED),
                                 child: Center(
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    size: 40,
-                                    color: Colors.grey,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Icon(Icons.broken_image, size: 40, color: Colors.grey),
+                                      SizedBox(height: 6),
+                                      Text('Imagem indisponível', style: TextStyle(color: Colors.grey)),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -71,10 +74,13 @@ class ProductCard extends StatelessWidget {
                           : const ColoredBox(
                               color: Color(0xFFEDEDED),
                               child: Center(
-                                child: Icon(
-                                  Icons.image,
-                                  size: 40,
-                                  color: Colors.grey,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.image, size: 40, color: Colors.grey),
+                                    SizedBox(height: 6),
+                                    Text('Sem imagem', style: TextStyle(color: Colors.grey)),
+                                  ],
                                 ),
                               ),
                             ),
@@ -128,9 +134,38 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Positioned(
+              top: 8,
+              left: 8,
+              child: Tooltip(
+                message: product.isFavorite
+                    ? 'Remover dos favoritos'
+                    : 'Adicionar aos favoritos',
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.92),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => productViewModel.toggleFavorite(product.id),
+                    child: Padding(
+                      padding: const EdgeInsets.all(9),
+                      child: Icon(
+                        product.isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: product.isFavorite
+                            ? Colors.red
+                            : Theme.of(context).colorScheme.onSurface,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
               top: 0,
               right: 0,
-              child: Material(
+              child: Tooltip(
+                message: 'Adicionar ${product.name} ao carrinho',
+                child: Material(
                 color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(_notchRadius),
@@ -157,6 +192,7 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ],

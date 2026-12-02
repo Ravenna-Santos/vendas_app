@@ -35,6 +35,66 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
+  Future<void> _showSortDialog(
+    BuildContext context,
+    ProductViewModel viewModel,
+  ) async {
+    final selection = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Ordenar produtos'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'name_asc'),
+            child: const ListTile(
+              leading: Icon(Icons.sort_by_alpha),
+              title: Text('Nome: A–Z'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'name_desc'),
+            child: const ListTile(
+              leading: Icon(Icons.sort_by_alpha),
+              title: Text('Nome: Z–A'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'price_asc'),
+            child: const ListTile(
+              leading: Icon(Icons.arrow_upward),
+              title: Text('Preço: menor para maior'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, 'price_desc'),
+            child: const ListTile(
+              leading: Icon(Icons.arrow_downward),
+              title: Text('Preço: maior para menor'),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // Se o diálogo for fechado sem seleção, a ordem atual é preservada.
+    if (!mounted || selection == null) return;
+
+    switch (selection) {
+      case 'name_asc':
+        viewModel.sortByName(ascending: true);
+        break;
+      case 'name_desc':
+        viewModel.sortByName(ascending: false);
+        break;
+      case 'price_asc':
+        viewModel.sortByPrice(ascending: true);
+        break;
+      case 'price_desc':
+        viewModel.sortByPrice(ascending: false);
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final productViewModel = context.watch<ProductViewModel>();
@@ -47,9 +107,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         title: const Text('Vendas App'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {},
-            tooltip: 'Pesquisar',
+            icon: const Icon(Icons.sort),
+            tooltip: 'Ordenar produtos',
+            onPressed: () => _showSortDialog(context, productViewModel),
           ),
         ],
       ),
