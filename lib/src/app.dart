@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vendas_app/src/application/ui/ui_config.dart';
+import 'package:vendas_app/src/application/ui/theme_provider.dart';
 
 import 'dependencies.dart';
 import 'features/client/client_list_page.dart';
@@ -20,41 +22,54 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: appProviders,
-      child: MaterialApp(
-        title: 'Vendas App',
-        themeMode: ThemeMode.light,
-        theme: UiConfig.lightTheme,
-        darkTheme: UiConfig.darkTheme,
-        debugShowCheckedModeBanner: false,
-        initialRoute: '/',
-        routes: {
-          '/': (context) => const HomePage(),
-          '/clients': (context) => const ClientListPage(),
-          '/clients/form': (context) => const ClientFormPage(),
-          '/products': (context) => const ProductListPage(),
-          '/products/form': (context) => const ProductFormPage(),
-          '/categories': (context) => const CategoryListPage(),
-          '/orders': (context) => const OrderListPage(),
-          '/orders/detail': (context) => const OrderDetailPage(),
-        },
-        onGenerateRoute: (settings) {
-          if (settings.name == '/cart') {
-            return PageRouteBuilder(
-              settings: settings,
-              pageBuilder: (context, animation, secondaryAnimation) => const CartPage(),
-              transitionDuration: const Duration(milliseconds: 300),
-              reverseTransitionDuration: const Duration(milliseconds: 250),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                final curvedAnimation = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-                return SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(curvedAnimation),
-                  child: child,
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, child) {
+          return MaterialApp(
+            title: 'Vendas App',
+            themeMode: themeProvider.themeMode,
+            theme: UiConfig.lightTheme,
+            darkTheme: UiConfig.darkTheme,
+            debugShowCheckedModeBanner: false,
+            initialRoute: '/',
+            routes: {
+              '/': (context) => const HomePage(),
+              '/clients': (context) => const ClientListPage(),
+              '/clients/form': (context) => const ClientFormPage(),
+              '/products': (context) => const ProductListPage(),
+              '/products/form': (context) => const ProductFormPage(),
+              '/categories': (context) => const CategoryListPage(),
+              '/orders': (context) => const OrderListPage(),
+              '/orders/detail': (context) => const OrderDetailPage(),
+            },
+            onGenerateRoute: (settings) {
+              if (settings.name == '/cart') {
+                return PageRouteBuilder(
+                  settings: settings,
+                  pageBuilder: (context, animation, secondaryAnimation) =>
+                  const CartPage(),
+                  transitionDuration: const Duration(milliseconds: 300),
+                  reverseTransitionDuration:
+                  const Duration(milliseconds: 250),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                    final curvedAnimation = CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    );
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 1),
+                        end: Offset.zero,
+                      ).animate(curvedAnimation),
+                      child: child,
+                    );
+                  },
                 );
-              },
-            );
-          }
+              }
 
-          return null;
+              return null;
+            },
+          );
         },
       ),
     );

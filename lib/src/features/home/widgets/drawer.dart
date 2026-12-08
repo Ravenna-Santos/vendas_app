@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vendas_app/src/application/ui/theme_provider.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -15,6 +17,18 @@ class CustomDrawer extends StatelessWidget {
               'Vendas App',
               style: TextStyle(color: Colors.white, fontSize: 24),
             ),
+          ),
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, child) {
+              return SwitchListTile(
+                title: const Text('Modo escuro'),
+                secondary: const Icon(Icons.dark_mode),
+                value: themeProvider.isDarkMode,
+                onChanged: (value) {
+                  context.read<ThemeProvider>().toggleTheme();
+                },
+              );
+            },
           ),
           ListTile(
             title: Text('Home'),

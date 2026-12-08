@@ -13,6 +13,7 @@ import 'package:vendas_app/src/features/category/category_viewmodel.dart';
 import 'package:vendas_app/src/features/client/client_viewmodel.dart';
 import 'package:vendas_app/src/features/order/order_viewmodel.dart';
 import 'package:vendas_app/src/features/product/product_viewmodel.dart';
+import 'package:vendas_app/src/application/ui/theme_provider.dart';
 
 List<SingleChildWidget> get appProviders {
   // Inicialização de DataSources
@@ -28,6 +29,9 @@ List<SingleChildWidget> get appProviders {
   final categoryRepository = CategoryRepositoryImpl(categoryDatasource);
 
   return [
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+    ),
     ChangeNotifierProvider(
       create: (_) => ClientViewModel(clientRepository)..loadClients(),
     ),
